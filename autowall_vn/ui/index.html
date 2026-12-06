@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dựng Tường Tự Động Pro — AutoWall VN</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-row">
+        <div class="brand-title-group">
+          <svg class="brand-mark" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="1"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="12" y1="4" x2="12" y2="12"/>
+          </svg>
+          <div>
+            <h1 class="brand-title">Dựng Tường Tự Động Pro</h1>
+            <p class="brand-subtitle">AutoWall VN &middot; SketchUp 2022 Offline</p>
+          </div>
+        </div>
+        <button type="button" id="btn-theme" class="icon-btn" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng hoặc Tối">
+          <svg id="icon-theme-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="selection-bar">
+        <span id="selection-summary" class="selection-text">Đang tải trạng thái mô hình...</span>
+        <button type="button" id="btn-refresh" class="link-btn" title="Cập nhật danh sách Tag và vùng chọn">Làm mới</button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+      <form id="autowall-form" novalidate>
+        <section class="panel-section" aria-labelledby="sec-wall-title">
+          <h2 id="sec-wall-title" class="section-heading">1. Thông số Tường (mm)</h2>
+
+          <div class="field-group">
+            <label for="wall_height">Chiều cao tường (mm)</label>
+            <input type="number" id="wall_height" name="wall_height" min="100" step="10" value="3300" required>
+            <p class="field-error" id="err-wall_height"></p>
+          </div>
+
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="min_thickness">Độ dày tối thiểu (mm)</label>
+              <input type="number" id="min_thickness" name="min_thickness" min="10" step="5" value="90" required>
+              <p class="field-error" id="err-min_thickness"></p>
+            </div>
+            <div class="field-group">
+              <label for="max_thickness">Độ dày tối đa (mm)</label>
+              <input type="number" id="max_thickness" name="max_thickness" min="10" step="5" value="350" required>
+              <p class="field-error" id="err-max_thickness"></p>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="wall_tag">Lọc theo Tag / Layer tường</label>
+            <select id="wall_tag" name="wall_tag">
+              <option value="">Tất cả nét đang chọn</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="panel-section" aria-labelledby="sec-opening-title">
+          <h2 id="sec-opening-title" class="section-heading">2. Thông số Cửa đi &amp; Cửa sổ (mm)</h2>
+
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="lintel_height">Đỉnh cửa / Lanh tô (mm)</label>
+              <input type="number" id="lintel_height" name="lintel_height" min="100" step="10" value="2200" required>
+              <p class="field-error" id="err-lintel_height"></p>
+            </div>
+            <div class="field-group">
+              <label for="sill_height">Bậu cửa sổ (mm)</label>
+              <input type="number" id="sill_height" name="sill_height" min="0" step="10" value="900" required>
+              <p class="field-error" id="err-sill_height"></p>
+            </div>
+          </div>
+
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="door_tag">Tag / Layer Cửa đi</label>
+              <select id="door_tag" name="door_tag">
+                <option value="">Không lọc riêng</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="window_tag">Tag / Layer Cửa sổ</label>
+              <select id="window_tag" name="window_tag">
+                <option value="">Không lọc riêng</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="checkbox-row" for="auto_detect_openings">
+            <input type="checkbox" id="auto_detect_openings" name="auto_detect_openings" checked>
+            <span>Tự động nhận diện khoảng hở trên tường</span>
+          </label>
+        </section>
+
+        <section class="panel-section" aria-labelledby="sec-geo-title">
+          <h2 id="sec-geo-title" class="section-heading">3. Tùy chọn xử lý hình học</h2>
+
+          <div class="checkbox-list">
+            <label class="checkbox-row" for="flatten_z">
+              <input type="checkbox" id="flatten_z" name="flatten_z" checked>
+              <span>Tự động làm phẳng nét về cao độ Z=0 trước khi dựng</span>
+            </label>
+
+            <label class="checkbox-row" for="heal_gaps">
+              <input type="checkbox" id="heal_gaps" name="heal_gaps" checked>
+              <span>Tự động hàn kín các khe hở nhỏ (Tolerance 2mm)</span>
+            </label>
+
+            <label class="checkbox-row" for="cleanup_coplanar">
+              <input type="checkbox" id="cleanup_coplanar" name="cleanup_coplanar" checked>
+              <span>Xóa nét thừa đồng phẳng (Clean-up) sau khi dựng khối</span>
+            </label>
+
+            <label class="checkbox-row" for="group_walls">
+              <input type="checkbox" id="group_walls" name="group_walls" checked>
+              <span>Gom toàn bộ tường vào một Group riêng (giữ nét CAD gốc)</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel-section sample-section" aria-label="Mẫu kiểm tra nhanh">
+          <button type="button" id="btn-sample" class="btn-secondary-inline">
+            Dựng thử Mặt Bằng Mẫu Tầng 1 (Cao 3000mm · Dày 220mm)
+          </button>
+        </section>
+      </form>
+    </main>
+
+    <footer class="app-footer">
+      <button type="button" id="btn-build" class="btn btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 19V5M5 12l7-7 7 7"/>
+        </svg>
+        <span>DỰNG TƯỜNG 3D NGAY</span>
+      </button>
+
+      <div class="footer-secondary-row">
+        <button type="button" id="btn-opening-tool" class="btn btn-accent">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="1"/>
+            <rect x="9" y="9" width="6" height="11"/>
+          </svg>
+          <span>ĐỤC CỬA THỦ CÔNG</span>
+        </button>
+
+        <button type="button" id="btn-undo" class="btn btn-outline">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 14L4 9l5-5"/>
+            <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>
+          </svg>
+          <span>HOÀN TÁC (UNDO)</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
